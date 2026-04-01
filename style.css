@@ -9,7 +9,13 @@ body.text-editor {
   background-repeat: repeat;
   background-size: 200px;
 }
+nav {
+  margin-bottom: 16px;
+}
 
+nav a {
+  margin-right: 12px;
+}
 
 .minion-runner {
   position: fixed;
