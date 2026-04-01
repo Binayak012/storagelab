@@ -1,0 +1,47 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+
+body.text-editor {
+  background-image: url('https://media.giphy.com/media/Vuw9m5wXviFIQ/giphy.gif');
+  background-repeat: repeat;
+  background-size: 200px;
+}
+
+
+.minion-runner {
+  position: fixed;
+  width: 200px;
+  pointer-events: none;
+  z-index: 999;
+  transition: left 2s linear, top 2s linear;
+}
+
+button {
+  margin-right: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+input {
+  padding: 5px;
+  width: 250px;
+}
+
+textarea {
+  display: block;
+  margin-top: 8px;
+}
+
+canvas {
+  display: block;
+  margin-top: 8px;
+  border: 1px solid #ccc;
+}
+
+video {
+  display: block;
+  margin-bottom: 10px;
+}

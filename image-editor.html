@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Image Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="image-editor">
+
+  <button id="loadBtn">Load</button>
+  <button id="saveBtn">Save</button>
+  <hr>
+  <input id="fileNameInput" placeholder="File name">
+  <br>
+  <canvas id="fileContentInput" width="500" height="500"></canvas>
+
+
+  <script>
+    // --- GIF spawner ---
+    const gifSources = [
+      'https://i.gifer.com/Dtd.gif',
+      'https://i.gifer.com/K9s.gif',
+      'https://i.gifer.com/Z3us.gif',
+      'https://i.gifer.com/X5NZ.gif',
+      'https://i.gifer.com/1aoT.gif',
+      'https://i.pinimg.com/originals/ae/88/82/ae88825290301ffc678c641aed2bf577.gif',
+      'https://i.pinimg.com/originals/14/85/58/148558dd2a817c3d21bddc8d2b01b1e2.gif',
+    ];
+
+    const GIF_SIZE = 200;
+
+    function getContentRect() {
+      return document.getElementById('fileContentInput').getBoundingClientRect();
+    }
+
+    function overlapsContent(x, y, rect) {
+      const padding = 20;
+      return (
+        x < rect.right  + padding &&
+        x + GIF_SIZE > rect.left - padding &&
+        y < rect.bottom + padding &&
+        y + GIF_SIZE > rect.top  - padding
+      );
+    }
+
+    function randomPos() {
+      const rect = getContentRect();
+      let x, y, attempts = 0;
+      do {
+        x = Math.random() * (window.innerWidth  - GIF_SIZE);
+        y = Math.random() * (window.innerHeight - GIF_SIZE);
+        attempts++;
+      } while (overlapsContent(x, y, rect) && attempts < 50);
+      return { x, y };
+    }
+
+    function spawnGif(src) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.className = 'minion-runner';
+      const start = randomPos();
+      img.style.left = start.x + 'px';
+      img.style.top  = start.y + 'px';
+      document.body.appendChild(img);
+      setInterval(() => {
+        const pos = randomPos();
+        img.style.left = pos.x + 'px';
+        img.style.top  = pos.y + 'px';
+      }, 3500 + Math.random() * 3500);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      gifSources.forEach(src => spawnGif(src));
+    });
+
+    // --- Canvas editor ---
+    const loadBtn = document.getElementById('loadBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const fileNameInput = document.getElementById('fileNameInput');
+    const canvas = document.getElementById('fileContentInput');
+    const ctx = canvas.getContext('2d');
+
+    var draw = false;
+
+    function drawCircle(e) {
+      if (draw) {
+        ctx.beginPath();
+        ctx.arc(e.offsetX, e.offsetY, draw, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+
+    canvas.addEventListener('mousedown', () => {
+      ctx.fillStyle = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.2)`;
+      draw = 10 + Math.random() * 20;
+    });
+    canvas.addEventListener('mouseup', () => draw = false);
+    canvas.addEventListener('mouseleave', () => draw = false);
+    canvas.addEventListener('mousemove', drawCircle);
+
+    saveBtn.addEventListener('click', async () => {
+      const fileName = fileNameInput.value;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{
+          description: 'PNG Image',
+          accept: { 'image/png': ['.png'] },
+        }],
+      });
+      const stream = await handle.createWritable();
+      await stream.write(blob);
+      await stream.close();
+    });
+
+    loadBtn.addEventListener('click', () => {
+      const loadFile = document.createElement('input');
+      loadFile.type = 'file';
+      loadFile.accept = 'image/*';
+      loadFile.addEventListener('change', e => {
+        if (loadFile.value) {
+          const fileName = loadFile.value.split('\\').at(-1).split('/').at(-1);
+          var fr = new FileReader();
+          fr.onload = function () {
+            fileNameInput.value = fileName;
+            const img = new Image();
+            img.onload = function () {
+              const ratio = img.width / img.height;
+              canvas.width = 500;
+              canvas.height = 500 / ratio;
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            };
+            img.src = fr.result;
+          };
+          fr.readAsDataURL(loadFile.files[0]);
+        }
+      });
+      loadFile.click();
+    });
+  </script>
+
+</body>
+</html>

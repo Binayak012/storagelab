@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Text Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-editor">
+
+  <button id="loadBtn">Load</button>
+  <button id="saveBtn">Save</button>
+  <hr>
+  <input id="fileNameInput" placeholder="File name">
+  <br>
+  <textarea id="fileContentInput" cols="60" rows="30" placeholder="File content"></textarea>
+
+  <script>
+    const loadBtn = document.getElementById('loadBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const fileNameInput = document.getElementById('fileNameInput');
+    const fileContentInput = document.getElementById('fileContentInput');
+
+    saveBtn.addEventListener('click', async () => {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileNameInput.value,
+        types: [{
+          description: 'Text Files',
+          accept: { 'text/plain': ['.txt', '.md', '.text'] },
+        }],
+      });
+      const stream = await handle.createWritable();
+      await stream.write(fileContentInput.value);
+      await stream.close();
+    });
+
+    loadBtn.addEventListener('click', () => {
+      const loadFile = document.createElement('input');
+      loadFile.type = 'file';
+      loadFile.accept = '.txt, .md, .text';
+      loadFile.addEventListener('change', e => {
+        if (loadFile.value) {
+          const fileName = loadFile.value.split('\\').at(-1).split('/').at(-1);
+          var fr = new FileReader();
+          fr.onload = function () {
+            fileNameInput.value = fileName;
+            fileContentInput.value = fr.result;
+          };
+          fr.readAsText(loadFile.files[0]);
+        }
+      });
+      loadFile.click();
+    });
+  </script>
+
+</body>
+</html>
